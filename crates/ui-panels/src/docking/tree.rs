@@ -368,7 +368,9 @@ impl<P> Sizer<'_, '_, P> {
                 let mut max = if panels.is_empty() { OPEN_MAX } else { Vec2::ZERO };
                 for panel in panels {
                     let panel = self.panel(panel);
-                    min = min.max(panel.min).max(Vec2::splat(sizes.least_pane));
+                    // A panel whose maximum is under the least pane keeps its maximum: a maximum height of 0 folds
+                    // its group to the strip.
+                    min = min.max(panel.min).max(Vec2::splat(sizes.least_pane).min(panel.max));
                     max = max.max(panel.max);
                 }
                 max = max.max(min);
